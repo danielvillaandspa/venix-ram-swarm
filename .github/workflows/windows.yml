@@ -1,0 +1,32 @@
+name: Windows check
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.ps1'
+      - 'Start.cmd'
+      - 'dashboard.html'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 6
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Check out reviewed sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Test the collector with sample data
+        run: ./tests/Measure.Tests.ps1
+      - name: Compile the adapter and simulate consent
+        run: ./tests/Relief.Tests.ps1
+      - name: Test CLI modes and exports
+        run: ./tests/Launcher.Tests.ps1
+      - name: Query the Windows host without performing a trim
+        run: ./tests/WindowsSmoke.ps1

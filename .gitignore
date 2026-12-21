@@ -1,0 +1,11 @@
+# Keep local reports, screen recordings and build outputs out of releases.
+Venix-*.html
+Reports/
+*.csv
+*.log
+*.zip
+*.mp4
+node_modules/
+.env
+.DS_Store
+Thumbs.db

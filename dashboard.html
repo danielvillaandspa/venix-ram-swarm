@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Venix RAM Swarm · Offline report</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090f1c;
+        --panel: #101b2c;
+        --line: #24334a;
+        --fg: #f2f7ff;
+        --dim: #a1b3cb;
+        --teal: #54e0c4;
+        --blue: #79adff;
+        --gold: #ffce7f;
+        --purple: #c7a5ff;
+        --font: system-ui, "Segoe UI", Arial, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 14px/1.5 var(--font);
+        font-variant-numeric: tabular-nums;
+      }
+      :lang(ar) {
+        font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+        letter-spacing: 0 !important;
+      }
+      html:lang(ar) {
+        font-size: 16px;
+      }
+      body:lang(ar) {
+        font-size: 16px;
+      }
+      .wrap {
+        max-width: 1300px;
+        margin: auto;
+        padding-inline: clamp(15px, 3vw, 44px);
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: #0c1423;
+      }
+      header .wrap,
+      .flex,
+      .tools,
+      .brand,
+      .duo,
+      .legend,
+      .stats {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .flex,
+      header .wrap,
+      .duo {
+        justify-content: space-between;
+      }
+      header .wrap {
+        min-height: 70px;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-block: 12px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 720;
+        gap: 9px;
+        line-height: 1.15;
+        letter-spacing: -0.6px;
+      }
+      .brand svg {
+        width: 31px;
+        height: 31px;
+      }
+      .brand small {
+        display: block;
+        font: bold 9px/1.35 var(--font);
+        letter-spacing: 2px;
+        color: var(--teal);
+      }
+      .dim,
+      .legend,
+      footer,
+      .tag,
+      .notes,
+      th {
+        color: var(--dim);
+      }
+      .label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        color: var(--dim);
+      }
+      .label:lang(ar),
+      .tag:lang(ar),
+      .legend:lang(ar),
+      th:lang(ar) {
+        font-size: 14px;
+      }
+      .tools,
+      .flex,
+      .legend,
+      .duo {
+        flex-wrap: wrap;
+      }
+      .tools {
+        gap: 8px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        font-size: 13px;
+        color: inherit;
+        border: 1px solid #34465e;
+        background: #142136;
+        min-height: 37px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:lang(ar),
+      select:lang(ar) {
+        font-size: 15px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--teal);
+      }
+      :focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.65;
+        cursor: default;
+      }
+      button.action {
+        background: var(--teal);
+        color: #051522;
+        border-color: var(--teal);
+        font-weight: 700;
+      }
+      button.action:hover {
+        background: #95f9e3;
+      }
+      input {
+        cursor: text;
+        min-width: 88px;
+        width: 180px;
+      }
+      input::placeholder {
+        color: var(--dim);
+      }
+      .tag {
+        font-size: 12px;
+        border: 1px solid #36475f;
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .demo,
+      .warn {
+        color: var(--gold);
+        background: #2b251e;
+        border-color: #51422a;
+      }
+      .demo:before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-inline-end: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        vertical-align: middle;
+      }
+      .top {
+        padding: 28px 0 20px;
+      }
+      .top .flex {
+        justify-content: flex-start;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(25px, 3vw, 34px);
+        line-height: 1.22;
+        letter-spacing: -1px;
+        font-weight: 680;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.4;
+        letter-spacing: -0.35px;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      .top p {
+        margin-top: 6px;
+        font-size: 13px;
+      }
+      .top p:lang(ar) {
+        font-size: 15px;
+      }
+      .seg {
+        display: flex;
+        gap: 2px;
+        background: #101b2b;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        padding: 4px;
+      }
+      .seg button {
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--dim);
+        font-weight: 600;
+        min-height: 32px;
+        padding: 6px 15px;
+      }
+      .seg button[aria-pressed="true"] {
+        background: #233653;
+        color: #fff;
+        box-shadow: 0 1px 4px #0003;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+        gap: 16px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        min-width: 0;
+        padding: 21px 23px;
+      }
+      .legend {
+        font-size: 12px;
+        gap: 14px;
+      }
+      .legend span {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .dot {
+        background: var(--c);
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .big {
+        font-size: clamp(33px, 3vw, 46px);
+        font-weight: 650;
+        line-height: 1.1;
+        letter-spacing: -1.9px;
+      }
+      .metric {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 12px 0 7px;
+      }
+      .unit {
+        color: var(--dim);
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .delta {
+        font-size: 13px;
+        letter-spacing: 0;
+        border-radius: 6px;
+        padding: 3px 7px;
+        display: inline-block;
+        color: var(--teal);
+        background: #102f32;
+      }
+      .delta.up {
+        color: var(--gold);
+        background: #31291e;
+      }
+      .delta.flat {
+        color: var(--dim);
+        background: #202b3e;
+      }
+      .chart {
+        display: block;
+        width: 100%;
+        margin-top: 7px;
+        max-height: 174px;
+        overflow: visible;
+      }
+      .stats {
+        border-top: 1px solid var(--line);
+        padding-top: 13px;
+        margin-top: 8px;
+        gap: 0;
+        justify-content: space-between;
+      }
+      .stats div {
+        flex: 1;
+        padding-inline-start: 16px;
+        border-inline-start: 1px solid var(--line);
+      }
+      .stats div:first-child {
+        padding: 0;
+        border: none;
+      }
+      .stats small {
+        display: block;
+        color: var(--dim);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+      .stats b {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .stats small:lang(ar) {
+        font-size: 14px;
+      }
+      .session {
+        display: block;
+        width: 100%;
+        padding: 12px 10px;
+        margin: 3px 0;
+        background: transparent;
+        border: 1px solid transparent;
+        text-align: start;
+        min-height: 0;
+      }
+      .session:hover,
+      .session.on {
+        background: #16263c;
+        border-color: #314762;
+      }
+      .session.on {
+        border-color: var(--teal);
+      }
+      .session strong {
+        font-weight: 550;
+        font-size: 14px;
+      }
+      .session .dim {
+        font-size: 12px;
+      }
+      .bar {
+        display: flex;
+        width: 100%;
+        background: #24344c;
+        height: 9px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 9px;
+        gap: 0;
+      }
+      .bar i {
+        height: 100%;
+        display: block;
+      }
+      .sessions {
+        margin: 7px -10px 9px;
+        max-height: 390px;
+        overflow: auto;
+      }
+      .sessions:focus-within {
+        padding: 4px;
+        margin: 3px -10px 5px;
+      }
+      .sessions .session:focus-visible {
+        outline-offset: -2px;
+      }
+      .legend.bottom {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      .sub {
+        font-size: 13px;
+        color: var(--dim);
+        margin-top: 4px;
+      }
+      .note,
+      .warn {
+        display: flex;
+        gap: 12px;
+        padding: 13px 17px;
+        border-radius: 11px;
+        margin-block: 16px;
+        align-items: flex-start;
+      }
+      .note {
+        background: #10252c;
+        border: 1px solid #1f434a;
+        color: #d1e6ea;
+      }
+      .warn {
+        border: 1px solid #51422a;
+      }
+      .note i,
+      .warn i {
+        display: inline-grid;
+        flex-shrink: 0;
+        place-items: center;
+        border: 1.5px solid currentColor;
+        width: 19px;
+        height: 19px;
+        border-radius: 50%;
+        font: bold 13px/1 Arial;
+        margin-top: 2px;
+      }
+      .note i,
+      .note b {
+        color: var(--teal);
+      }
+      .note p,
+      .warn p {
+        font-size: 13px;
+        line-height: 1.65;
+      }
+      .note p:lang(ar) {
+        font-size: 16px;
+      }
+      .details {
+        padding: 0;
+        overflow: hidden;
+      }
+      .details > .flex {
+        padding: 17px 22px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      .scroll:focus-visible {
+        outline-offset: -3px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: start;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 12px 16px;
+        text-align: end;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: start;
+        padding-inline-start: 22px;
+      }
+      td:last-child,
+      th:last-child {
+        padding-inline-end: 22px;
+      }
+      th {
+        font-weight: 560;
+        background: #111f32;
+        font-size: 12px;
+      }
+      td:lang(ar) {
+        font-size: 14px;
+      }
+      tr:hover td {
+        background: #142137;
+      }
+      .name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .name bdi {
+        font-weight: 550;
+      }
+      .name small {
+        font-size: 11px;
+        color: var(--dim);
+        font-weight: 400;
+      }
+      .tablefoot {
+        padding: 13px 22px;
+        font-size: 12px;
+        color: var(--dim);
+        border-top: 1px solid var(--line);
+      }
+      .tablefoot:lang(ar) {
+        font-size: 14px;
+      }
+      .notes {
+        font-size: 13px;
+        padding: 18px 3px;
+        line-height: 1.6;
+      }
+      .notes p {
+        margin-block: 7px;
+      }
+      .notes summary {
+        cursor: pointer;
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .notes:lang(ar) {
+        font-size: 15px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 6px;
+        font-size: 12px;
+        padding: 16px 0 25px;
+      }
+      .empty {
+        padding: 33px 8px;
+        text-align: center;
+        color: var(--dim);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .invalid {
+        margin: 40px auto;
+        max-width: 700px;
+      }
+      @media (max-width: 930px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .panel:not(.details) {
+          padding: 19px;
+        }
+        .chart {
+          max-height: 215px;
+        }
+        .session {
+          padding-block: 8px;
+        }
+        .stats b {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 560px) {
+        header .wrap {
+          min-height: 58px;
+        }
+        .brand {
+          font-size: 16px;
+        }
+        .brand svg {
+          width: 27px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        header button {
+          padding: 6px 8px;
+          font-size: 12px;
+        }
+        .top {
+          padding: 20px 0 15px;
+        }
+        .top .flex {
+          gap: 8px;
+        }
+        .seg {
+          width: 100%;
+        }
+        .seg button {
+          flex: 1;
+        }
+        .grid {
+          gap: 12px;
+        }
+        .panel:not(.details) {
+          padding: 15px;
+        }
+        .stats div {
+          padding-inline-start: 9px;
+        }
+        .stats small {
+          font-size: 11px;
+        }
+        .stats b {
+          font-size: 14px;
+        }
+        .legend {
+          gap: 9px;
+          font-size: 11px;
+        }
+        .details > .flex {
+          padding: 14px;
+        }
+        .details .tools {
+          width: 100%;
+        }
+        .details .tools > * {
+          flex: 1;
+          max-width: 100%;
+        }
+        input {
+          width: 100%;
+        }
+        .note,
+        .warn {
+          padding: 12px;
+        }
+        .big {
+          font-size: 36px;
+        }
+        .session .flex {
+          gap: 3px;
+        }
+        .session .dim {
+          font-size: 11px;
+        }
+        .tablefoot {
+          padding: 12px 14px;
+        }
+      }
+      @media print {
+        * {
+          print-color-adjust: exact;
+        }
+        body {
+          background: white;
+          color: #111;
+          font-size: 10pt;
+        }
+        header,
+        .seg,
+        .tools,
+        .notes {
+          display: none !important;
+        }
+        .wrap {
+          padding: 0;
+        }
+        .panel,
+        .session,
+        .note,
+        .tag,
+        .warn,
+        .bar,
+        .delta,
+        td,
+        th {
+          color: #111 !important;
+          background: #fff !important;
+          border-color: #bbb;
+        }
+        .grid {
+          display: block;
+        }
+        .session,
+        .panel:not(.details),
+        tr,
+        h2 {
+          break-inside: avoid;
+        }
+        .dim,
+        .legend,
+        .stats small,
+        .name small,
+        .unit,
+        footer,
+        .tablefoot,
+        .sub {
+          color: #444 !important;
+        }
+        .scroll,
+        .sessions {
+          max-height: none;
+          overflow: visible;
+        }
+        td,
+        th {
+          font-size: 9px !important;
+          padding: 5px !important;
+        }
+        .chart {
+          background: #111e31;
+        }
+        .note b {
+          color: black;
+        }
+        .top {
+          padding: 10px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div dir="ltr" class="brand">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path fill="#368df2" d="M1 21l19 10 19-10-19 18Z" />
+            <path fill="#86b8ff" d="M1 11l19 10L39 11 20 29Z" />
+            <path fill="#54e0c4" d="M1 1l19 10L39 1 20 19Z" />
+          </svg>
+          <div>Venix<small>RAM SWARM</small></div>
+        </div>
+        <div class="tools">
+          <button id="lang">العربية</button><button id="print"></button
+          ><button id="export" class="action"></button>
+        </div>
+      </div>
+    </header>
+    <noscript
+      ><p class="wrap">
+        JavaScript is needed for this offline report. Use -ConsoleOnly to read the measurements in PowerShell
+        instead.
+      </p></noscript
+    >
+    <main id="root" class="wrap">
+      <section class="top duo">
+        <div>
+          <div class="flex">
+            <h1 id="title"></h1>
+            <span id="flag" class="tag"></span>
+          </div>
+          <p class="dim" id="stamp"></p>
+        </div>
+        <div class="seg" id="groups"><button id="a"></button><button id="b"></button></div>
+      </section>
+      <div id="warn" class="warn" hidden>
+        <i>!</i>
+        <p></p>
+      </div>
+      <div class="grid">
+        <section class="panel">
+          <div class="flex">
+            <h2 id="usage"></h2>
+            <div class="legend" id="keys"></div>
+          </div>
+          <div class="metric" id="amount"></div>
+          <div id="summary" class="sub"></div>
+          <div id="plot" dir="ltr"></div>
+          <div class="stats" id="stats"></div>
+        </section>
+        <section class="panel">
+          <div class="flex">
+            <h2 id="rank"></h2>
+            <span class="tag" id="nClients"></span>
+          </div>
+          <p id="rankSub" class="sub"></p>
+          <div id="ranks" class="sessions"></div>
+          <div id="kinds" class="legend bottom"></div>
+        </section>
+      </div>
+      <aside class="note">
+        <i>i</i>
+        <p id="insight"></p>
+      </aside>
+      <section class="panel details">
+        <div class="flex">
+          <h2 id="rows"></h2>
+          <div class="tools">
+            <select id="session"></select
+            ><select id="kind"></select
+            ><select id="sort"></select
+            ><button id="reset"></button>
+          </div>
+        </div>
+        <div tabindex="0" role="region" class="scroll" id="region">
+          <table>
+            <thead id="headers"></thead>
+            <tbody id="list"></tbody>
+          </table>
+        </div>
+        <div class="tablefoot" id="scope" aria-live="polite"></div>
+      </section>
+      <details class="notes">
+        <summary id="read"></summary>
+        <div id="help"></div>
+      </details>
+      <footer class="duo"><span dir="ltr">Venix RAM Swarm · 1.0.0</span><span id="saved"></span></footer>
+    </main>
+    <script type="application/octet-stream" id="record">
+      __VENIX_DATA__
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const names = ["game", "manager", "macro", "helper"],
+        colors = ["#54e0c4", "#79adff", "#c7a5ff", "#ffce7f"];
+      const num = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0;
+      const validId = (n) => Number.isSafeInteger(n) && n >= 0;
+      function sample() {
+        const batch = (after) =>
+          Array.from({ length: 13 }, (_, i) => {
+            const time = new Date(Date.UTC(2026, 0, 5, 10, after ? 10 : 0, 5 * i)).toISOString();
+            const processes = [];
+            for (let k = 0; k < 4; k++) {
+              const session = k + 1,
+                base = session * 1000,
+                jump = after ? [244, -12, 11, 9][k] : 0;
+              const values = [
+                [2384, 2068, 1896, 1788][k] -
+                  jump +
+                  Math.round((after ? -1 : 2) * i + Math.sin(i * 1.8 + k) * 28),
+                112 + 8 * k,
+                364 + 29 * k + 2 * (i % 4),
+                28 + 3 * k,
+              ];
+              values.forEach((m, j) =>
+                processes.push({
+                  session,
+                  pid: base + 4 * j + 32,
+                  parent: j === 0 || j === 3 ? base + 36 : null,
+                  started: "2026-01-05T09:00:00Z",
+                  name: [
+                    "RobloxPlayerBeta.exe",
+                    "Roblox Account Manager.exe",
+                    "DevRealm.exe",
+                    "msedgewebview2.exe",
+                  ][j],
+                  kind: names[j],
+                  privateMiB: m,
+                  workingMiB: Math.round(m * 1.09) + 16,
+                  commitMiB: Math.round(m * 1.3 + 55),
+                  cpu: [12.4 + k - Number(after && k === 0) * 3, 0.2, 1.7 + 0.4 * k, 0.1][j],
+                }),
+              );
+            }
+            return {
+              time,
+              totalMiB: 24576,
+              availableMiB: Math.round(2190 + (after ? 290 : 0) - 30 * Math.sin(i * 1.45) - i * 2),
+              cpu: Math.round(72 + 4 * Math.cos(i * 2) - Number(after) * 5),
+              session: 1,
+              processes,
+              warnings: [],
+            };
+          });
+        return { mode: "demo", a: batch(false), b: batch(true) };
+      }
+      function readData() {
+        const encoded = $("record").textContent.trim();
+        if (encoded === "__VENIX_" + "DATA__") return sample();
+        if (!encoded.length || encoded.length > 16777216) throw new Error("size");
+        const obj = JSON.parse(
+          new TextDecoder("utf-8", { fatal: true }).decode(
+            Uint8Array.from(atob(encoded), (s) => s.charCodeAt(0)),
+          ),
+        );
+        if (
+          (obj.version && obj.version !== "1.0.0") ||
+          !["capture", "compare"].includes(obj.mode) ||
+          !Array.isArray(obj.a) ||
+          !obj.a.length ||
+          !Array.isArray(obj.b) ||
+          obj.a.length > 60 ||
+          obj.b.length > 60 ||
+          (obj.mode === "compare") !== obj.b.length > 0
+        )
+          throw new Error("mode");
+        for (const s of [...obj.a, ...obj.b]) {
+          if (
+            !Array.isArray(s.processes) ||
+            !Array.isArray(s.warnings) ||
+            !s.warnings.every((w) => typeof w === "string") ||
+            !Number.isFinite(Date.parse(s.time)) ||
+            !num(s.totalMiB) ||
+            !s.totalMiB ||
+            !num(s.availableMiB) ||
+            s.availableMiB > s.totalMiB
+          )
+            throw new Error("snapshot");
+          const unique = new Set();
+          for (const p of s.processes) {
+            if (
+              !validId(p.pid) ||
+              p.pid === 0 ||
+              unique.has(p.pid) ||
+              !names.includes(p.kind) ||
+              typeof p.name !== "string" ||
+              p.name.length > 96 ||
+              [p.privateMiB, p.workingMiB, p.commitMiB, p.cpu].some((v) => v != null && !num(v))
+            )
+              throw new Error("process");
+            unique.add(p.pid);
+          }
+        }
+        return obj;
+      }
+      let data;
+      try {
+        data = readData();
+      } catch (e) {
+        $("root").textContent =
+          "This capture is incomplete. Generate a new local report. التقرير غير مكتمل، أنشئ تقريرًا جديدًا.";
+        $("root").classList.add("invalid");
+        document.querySelector("header .tools").hidden = true;
+        throw e;
+      }
+      const arDefault =
+        location.hash === "#ar" || (location.hash !== "#en" && navigator.language?.startsWith("ar"));
+      let ar = arDefault,
+        second = data.b.length > 0,
+        sess = "all",
+        kind = "all",
+        sort = "memory";
+      const T = (en, arabic) => (ar ? arabic : en);
+      const text = (id, str) => {
+        $(id).textContent = str;
+      };
+      const el = (tag, txt, cls) => {
+        const e = document.createElement(tag);
+        if (txt != null) e.textContent = txt;
+        if (cls) e.className = cls;
+        return e;
+      };
+      const fmt = (v, dp = 0) =>
+        num(v)
+          ? v.toLocaleString(ar ? "ar-EG-u-nu-latn" : "en-US", {
+              minimumFractionDigits: dp,
+              maximumFractionDigits: dp,
+            })
+          : "—";
+      const U = (v, dp = 0) => (num(v) ? fmt(v, dp) + " MiB" : "—");
+      const percent = (v) => (num(v) && v <= 100 ? fmt(v, 1) + "%" : "—");
+      const role = (k) =>
+        [T("Roblox", "روبلوكس"), T("Manager", "المانجر"), T("Macro", "الماكرو"), T("Helpers", "المساعدة")][
+          names.indexOf(k)
+        ];
+      const sid = (p) => (validId(p.session) ? String(p.session) : "?");
+      const last = (a) => a.at(-1);
+      const total = (rows) =>
+        rows.every((p) => num(p.privateMiB)) ? rows.reduce((n, p) => n + p.privateMiB, 0) : null;
+
+      const key = (p) => JSON.stringify([sid(p), p.pid, p.started, p.kind, p.name]);
+      const stable = (p) =>
+        validId(p.session) && Number.isFinite(Date.parse(p.started)) && typeof p.started === "string";
+      const independentWarnings = new Set([
+        "System CPU counter unavailable.",
+        "Processor count unavailable. Per-process CPU omitted.",
+        "Some process measurements are unavailable.",
+      ]);
+      const usable = (s) =>
+        s.warnings.every((m) => independentWarnings.has(m)) &&
+        s.processes.length > 0 &&
+        s.processes.every((p) => stable(p) && num(p.privateMiB));
+      const membership = (s) => JSON.stringify(s.processes.map(key).sort());
+      const comparable =
+        data.b.length > 0 &&
+        [...data.a, ...data.b].every((s) => usable(s) && membership(s) === membership(data.a[0]));
+      const seriesTotals = (seq) => seq.map((s) => (s.processes.length ? total(s.processes) : null));
+      function legend(id, items) {
+        $(id).replaceChildren(
+          ...items.map(([label, color]) => {
+            const s = el("span");
+            const d = el("i", null, "dot");
+            d.style.setProperty("--c", color);
+            s.append(d, label);
+            return s;
+          }),
+        );
+      }
+      function delta(v) {
+        if (!Number.isFinite(v)) return el("span", "—");
+        const r = Number(v.toFixed(1));
+        const d = el(
+          "bdi",
+          (r > 0 ? "+" : r < 0 ? "−" : "") + U(Math.abs(r), 1),
+          "delta" + (r > 0 ? " up" : r === 0 ? " flat" : ""),
+        );
+        d.dir = "ltr";
+        return d;
+      }
+      const mean = (a) => (a.length && a.every(num) ? a.reduce((x, y) => x + y, 0) / a.length : null);
+      const allSeries = () => (second ? data.b : data.a);
+      function chart() {
+        const sets = [seriesTotals(data.a)];
+        if (second) sets.push(seriesTotals(data.b));
+        const all = sets.flat().filter(num);
+        const plot = $("plot");
+        plot.replaceChildren();
+        if (!all.length) {
+          plot.append(el("p", T("No complete RAM readings", "لا توجد قراءات رام مكتملة"), "empty"));
+          return;
+        }
+        const lo = Math.min(...all),
+          hi = Math.max(...all),
+          pad = Math.max(5, (hi - lo) * 0.18);
+        const step = Math.max(1, Math.pow(10, Math.floor(Math.log10(Math.max(1, hi - lo) / 3))));
+        const min = Math.max(0, Math.floor((lo - pad) / step) * step),
+          max = Math.ceil((hi + pad) / step) * step;
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 520 153");
+        svg.setAttribute("class", "chart");
+        svg.setAttribute("role", "img");
+        svg.setAttribute(
+          "aria-label",
+          T("Private RAM in sample order, MiB. Range ", "ذاكرة خاصة بترتيب العينات، النطاق ") +
+            U(lo, 1) +
+            " – " +
+            U(hi, 1),
+        );
+        const draw = (tag, attrs, txt) => {
+          const n = document.createElementNS(svg.namespaceURI, tag);
+          for (const a in attrs) n.setAttribute(a, attrs[a]);
+          if (txt != null) n.textContent = txt;
+          svg.append(n);
+          return n;
+        };
+        for (let i = 0; i < 4; i++) {
+          const y = 14 + i * 36;
+          draw("line", { x1: 61, x2: 509, y1: y, y2: y, stroke: "#2b3d55", "stroke-dasharray": "3 4" });
+          draw(
+            "text",
+            { x: 55, y: y + 4, "font-size": 12, "text-anchor": "end", fill: "#a1b3cb" },
+            fmt(max - (i * (max - min)) / 3),
+          );
+        }
+        const n = Math.max(...sets.map((v) => v.length));
+        const x = (i) => (n > 1 ? 63 + (i * 443) / (n - 1) : 284);
+        for (const i of new Set([0, Math.floor((n - 1) / 2), n - 1])) {
+          draw(
+            "text",
+            { x: x(i), y: 146, fill: "#a1b3cb", "font-size": 12, "text-anchor": "middle" },
+            "#" + (i + 1),
+          );
+        }
+        sets.forEach((set, j) => {
+          const color = second && !j ? colors[1] : colors[0];
+          let d = "",
+            connected = false,
+            pts = [];
+          set.forEach((v, i) => {
+            if (!num(v)) {
+              connected = false;
+              return;
+            }
+            const y = 14 + (108 * (max - v)) / (max - min);
+            d += (connected ? " L" : " M") + x(i) + " " + y;
+            connected = true;
+            pts.push([i, y, v]);
+          });
+          if (d)
+            draw("path", {
+              d,
+              stroke: color,
+              "stroke-width": 2.5,
+              fill: "none",
+              "stroke-linejoin": "round",
+              "stroke-dasharray": second && !j ? "6 4" : "none",
+            });
+          pts.forEach(([i, y, v]) => {
+            const c = draw("circle", { cx: x(i), cy: y, r: i === set.length - 1 ? 4 : 2.5, fill: color });
+            const tip = document.createElementNS(svg.namespaceURI, "title");
+            tip.textContent = (j ? "B" : "A") + " #" + (i + 1) + " · " + U(v, 1);
+            c.append(tip);
+          });
+        });
+        plot.append(svg);
+      }
+      function setChoice(id, entries, value, label) {
+        const sel = $(id);
+        sel.setAttribute("aria-label", label);
+        sel.replaceChildren(...entries.map(([v, title]) => new Option(title, v)));
+        sel.value = value;
+      }
+      function rank(s) {
+        const ids = [...new Set(s.processes.map(sid))].sort((a, b) => (+a || 0) - (+b || 0));
+        const sessions = ids
+          .map((id) => {
+            const ps = s.processes.filter((p) => sid(p) === id),
+              subtotal = total(ps);
+            return { id, ps, subtotal, parts: names.map((k) => total(ps.filter((p) => p.kind === k))) };
+          })
+          .sort((a, b) => (b.subtotal ?? -1) - (a.subtotal ?? -1));
+        if (!ids.includes(sess)) sess = "all";
+        const peak = Math.max(1, ...sessions.map((r) => r.subtotal ?? 0));
+        const cards = sessions.map(({ id, ps, subtotal, parts }) => {
+          const b = el("button", null, "session" + (id === sess ? " on" : ""));
+          b.dataset.session = id;
+          b.setAttribute("aria-pressed", id === sess);
+          const h = el("div", null, "flex"),
+            title = el("strong", T("Session ", "جلسة ") + id);
+          if (String(s.session) === id) title.append(el("span", T("  ·  Current", "  ·  الحالية"), "dim"));
+          const n = el("bdi", U(subtotal));
+          n.dir = "ltr";
+          h.append(title, n);
+          b.append(h);
+          const bar = el("div", null, "bar");
+          let desc = "";
+          parts.forEach((v, j) => {
+            if (!num(v) || !v || !num(subtotal)) return;
+            const t = el("i");
+            t.style.width = (v / peak) * 100 + "%";
+            t.style.background = colors[j];
+            t.title = role(names[j]) + " " + U(v, 1);
+            desc += " · " + t.title;
+            bar.append(t);
+          });
+          b.title = desc.slice(3);
+          b.setAttribute("aria-label", h.textContent + desc);
+          b.append(bar);
+          b.onclick = () => {
+            sess = sess === id ? "all" : id;
+            update();
+            $("ranks")
+              .querySelector('[data-session="' + id + '"]')
+              ?.focus({ preventScroll: true });
+          };
+          return b;
+        });
+        $("ranks").replaceChildren(
+          ...(cards.length
+            ? cards
+            : [
+                el(
+                  "p",
+                  T("No tracked processes in this reading.", "لا توجد عمليات متتبعة في هذه القراءة."),
+                  "empty",
+                ),
+              ]),
+        );
+        setChoice(
+          "session",
+          [["all", T("All sessions", "كل الجلسات")], ...ids.map((id) => [id, T("Session ", "جلسة ") + id])],
+          sess,
+          T("Filter by session", "تصفية الجلسات"),
+        );
+        setChoice(
+          "kind",
+          [["all", T("All roles", "كل الفئات")], ...names.map((k) => [k, role(k)])],
+          kind,
+          T("Filter by role", "تصفية الفئات"),
+        );
+        setChoice(
+          "sort",
+          [
+            ["memory", T("Highest RAM", "الأعلى استهلاكًا")],
+            ["cpu", T("Highest CPU", "الأعلى معالجة")],
+            ["pid", "PID"],
+          ],
+          sort,
+          T("Sort processes", "ترتيب العمليات"),
+        );
+        legend(
+          "kinds",
+          names.map((k, i) => [role(k), colors[i]]),
+        );
+      }
+      function tableRows() {
+        return last(allSeries())
+          .processes.filter((p) => (sess === "all" || sess === sid(p)) && (kind === "all" || p.kind === kind))
+          .sort(
+            (p, q) =>
+              (sort === "pid"
+                ? 0
+                : sort === "cpu"
+                  ? (q.cpu ?? -1) - (p.cpu ?? -1)
+                  : (q.privateMiB ?? -1) - (p.privateMiB ?? -1)) || p.pid - q.pid,
+          );
+      }
+      function table() {
+        const list = tableRows(),
+          cols = [
+            T("Process", "العملية"),
+            T("Session", "الجلسة"),
+            "PID",
+            T("Private RAM", "الرام الخاصة"),
+            T("Working set", "الرام الكلية"),
+            T("Private commit", "الالتزام الخاص"),
+            "CPU",
+          ];
+        if (second) cols.push(T("Mean B − A", "فرق المتوسط B − A"));
+        const h = el("tr");
+        for (const c of cols) {
+          const th = el("th", c);
+          th.scope = "col";
+          h.append(th);
+        }
+        $("headers").replaceChildren(h);
+        const diffs = new Map();
+        if (second && comparable)
+          for (const series of [data.a, data.b])
+            for (const s of series)
+              for (const p of s.processes)
+                diffs.set(
+                  p.pid,
+                  (diffs.get(p.pid) || 0) + ((series === data.b ? 1 : -1) * p.privateMiB) / series.length,
+                );
+        const trs = list.map((p) => {
+          const tr = el("tr"),
+            td = el("td"),
+            box = el("div", null, "name"),
+            icon = el("i", null, "dot"),
+            item = el("div");
+          icon.style.setProperty("--c", colors[names.indexOf(p.kind)]);
+          const sub = role(p.kind) + (validId(p.parent) ? T(" · Parent ", " · العملية الأم ") + p.parent : "");
+          item.append(el("bdi", p.name), el("br"), el("small", sub));
+          box.append(icon, item);
+          td.append(box);
+          tr.append(td);
+          for (const v of [
+            sid(p),
+            p.pid,
+            U(p.privateMiB, 1),
+            U(p.workingMiB, 1),
+            U(p.commitMiB, 1),
+            percent(p.cpu),
+          ]) {
+            const td = el("td");
+            const x = el("bdi", v);
+            x.dir = "ltr";
+            td.append(x);
+            tr.append(td);
+          }
+          if (second) {
+            const td = el("td");
+            td.append(delta(diffs.get(p.pid)));
+            tr.append(td);
+          }
+          return tr;
+        });
+        if (!trs.length) {
+          const tr = el("tr");
+          const td = el(
+            "td",
+            T("No matching processes in this reading.", "لا توجد عمليات مطابقة في هذه القراءة."),
+            "empty",
+          );
+          td.colSpan = cols.length;
+          tr.append(td);
+          trs.push(tr);
+        }
+        $("list").replaceChildren(...trs);
+        const n = list.filter((p) => num(p.privateMiB)).length;
+        text(
+          "scope",
+          T("Latest reading · Rows ", "آخر قراءة · عدد الصفوف ") +
+            list.length +
+            T(" · Private RAM measured for ", " · قياس الرام الخاصة متوفر لـ ") +
+            n +
+            "/" +
+            list.length +
+            T(" · Visible subtotal ", " · مجموع الصفوف الظاهرة ") +
+            (list.length ? U(total(list), 1) : "—") +
+            " · " +
+            $("session").selectedOptions[0].text +
+            " / " +
+            $("kind").selectedOptions[0].text,
+        );
+        $("export").disabled = !list.length;
+      }
+      function download() {
+        const rows = tableRows();
+        const ids = new Map(),
+          seq = [];
+        for (const p of rows) {
+          const s = sid(p);
+          if (!ids.has(s)) ids.set(s, "S" + (ids.size + 1));
+          seq.push(
+            [
+              data.mode,
+              second ? "B" : "A",
+              s === "?" ? "unknown" : ids.get(s),
+              "P" + (seq.length + 1),
+              p.kind,
+              ...[p.privateMiB, p.workingMiB, p.commitMiB, p.cpu].map((x) => (num(x) ? x.toFixed(2) : "")),
+            ].join(","),
+          );
+        }
+        const csv =
+          [
+            "mode,phase,session_alias,row_alias,role,private_MiB,working_MiB,commit_MiB,cpu_percent",
+            ...seq,
+          ].join("\r\n") + "\r\n";
+        const a = el("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download = "venix-" + data.mode + "-" + (second ? "B" : "A") + ".csv";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+      const issueArabic = {
+        "An ambiguous process ID was omitted.": "استُبعد رقم عملية ملتبس.",
+        "System CPU counter unavailable.": "قراءة معالج الجهاز غير متوفرة.",
+        "Processor count unavailable. Per-process CPU omitted.":
+          "عدد المعالجات غير متوفر، تعذّر حساب حصة كل عملية.",
+        "Ambiguous process counters were ignored.": "تم تجاهل عدادات ملتبسة.",
+        "Process counters unavailable. Only working set may be visible.":
+          "عدادات العمليات غير متوفرة. قد يظهر إجمالي ذاكرة العملية فقط.",
+        "A new or unverifiable process has limited data. Sample again.":
+          "بيانات إحدى العمليات ناقصة. أعد القياس.",
+        "An inconsistent private working set was ignored.": "استُبعدت قراءة غير متّسقة للرام الخاصة.",
+        "Some process measurements are unavailable.": "بعض قياسات العمليات غير متوفرة.",
+      };
+      function update() {
+        document.documentElement.dir = ar ? "rtl" : "ltr";
+        document.documentElement.lang = ar ? "ar" : "en";
+        const seq = allSeries(),
+          s = last(seq),
+          all = second ? [...data.a, ...data.b] : data.a;
+        document.title = T("Venix RAM Swarm · Memory report", "Venix RAM Swarm · تقرير الذاكرة");
+        text("title", T("Memory overview", "نظرة على الذاكرة"));
+        text("lang", T("العربية", "English"));
+        text("print", T("Print", "طباعة"));
+        text("export", T("Export CSV", "تصدير CSV"));
+        $("export").title = T("Visible rows with anonymous IDs", "الصفوف الظاهرة بمعرّفات بديلة");
+        text(
+          "flag",
+          data.mode === "demo" ? T("Demo data", "بيانات تجريبية") : T("Saved report", "تقرير محفوظ"),
+        );
+        $("flag").classList.toggle("demo", data.mode === "demo");
+        const stamp = new Date(s.time).toLocaleString(ar ? "ar-EG-u-nu-latn" : "en-GB", {
+          dateStyle: "medium",
+          timeStyle: "long",
+        });
+        const span = (Date.parse(s.time) - Date.parse(seq[0].time)) / 1000;
+        text(
+          "stamp",
+          stamp +
+            "  ·  " +
+            T("Samples ", "عدد العينات ") +
+            seq.length +
+            "  ·  " +
+            fmt(span, 1) +
+            T(" s", " ثانية"),
+        );
+        $("groups").hidden = !data.b.length;
+        text("a", T("A  ·  Before", "A  ·  قبل"));
+        text("b", T("B  ·  After", "B  ·  بعد"));
+        $("a").setAttribute("aria-pressed", !second);
+        $("b").setAttribute("aria-pressed", second);
+        const issues = [...new Set(all.flatMap((s) => s.warnings || []))].map((m) =>
+          ar ? issueArabic[m] || "بعض البيانات غير متاحة." : m,
+        );
+        if (second && !comparable)
+          issues.push(
+            T(
+              "The process list changed or some data is missing. Comparison deltas are withheld.",
+              "تغيّرت العمليات أو نقصت بياناتها، لذلك لا يظهر فرق القياسين.",
+            ),
+          );
+        if (seq.some((t) => t.processes.some((p) => !num(p.privateMiB))))
+          issues.push(
+            T(
+              "Private RAM totals require a reading for every process.",
+              "مجموع الرام الخاصة يحتاج لقراءة كل عملية.",
+            ),
+          );
+        $("warn").hidden = !issues.length;
+        $("warn").querySelector("p").textContent = issues.join(" ");
+        text("usage", T("Tracked private RAM", "الرام الخاصة بالعمليات المتتبعة"));
+        legend(
+          "keys",
+          second
+            ? [
+                [T("Before", "قبل"), colors[1]],
+                [T("After", "بعد"), colors[0]],
+              ]
+            : [[T("Samples", "العيّنات"), colors[0]]],
+        );
+        const avg = mean(seriesTotals(seq)),
+          v = s.processes.length ? total(s.processes) : null,
+          big = el("bdi", fmt(avg, 1), "big");
+        big.dir = "ltr";
+        $("amount").replaceChildren(big, el("span", "MiB", "unit"));
+        if (second && comparable) $("amount").append(delta(avg - mean(seriesTotals(data.a))));
+        text(
+          "summary",
+          T("Sample mean · Latest ", "متوسط العينات · آخر قراءة ") +
+            U(v, 1) +
+            (second && comparable ? T(" · Change from A", " · الفرق عن A") : ""),
+        );
+        chart();
+        const stats = [
+          [T("Available RAM", "الرام المتاحة"), U(s.availableMiB)],
+          [T("Usable RAM", "الرام القابلة للاستخدام"), U(s.totalMiB)],
+          [T("System CPU", "معالج الجهاز"), percent(s.cpu)],
+        ];
+        $("stats").replaceChildren(
+          ...stats.map(([label, value]) => {
+            const d = el("div"),
+              b = el("b", value);
+            b.dir = "ltr";
+            d.append(el("small", label), b);
+            return d;
+          }),
+        );
+        text("rank", T("Windows sessions", "جلسات ويندوز"));
+        text(
+          "rankSub",
+          T(
+            "Latest private RAM · Select a session to filter the table.",
+            "الرام الخاصة في آخر قراءة · اختر جلسة لتصفية الجدول.",
+          ),
+        );
+        text(
+          "nClients",
+          T("Game clients  ", "عدد نُسخ اللعبة  ") + s.processes.filter((p) => p.kind === "game").length,
+        );
+        rank(s);
+        let title = T("Read each process separately. ", "اقرأ استهلاك كل عملية لوحدها. ");
+        let note = T(
+          "A launcher group may include a game. Compare the game and manager rows below before deciding what to change.",
+          "قد تعرض مجموعة المانجر استهلاك اللعبة معها. قارن بين صفّ اللعبة وصفّ المانجر قبل أي تعديل.",
+        );
+        if (!s.processes.length) {
+          title = T("No matching processes. ", "لا توجد عمليات مطابقة. ");
+          note = T(
+            "Start a client and take a fresh reading. A blank sample does not measure a running game.",
+            "شغّل اللعبة وخذ عينة جديدة. لا تمثّل العينة الفارغة استهلاك لعبة قيد التشغيل.",
+          );
+        } else if (second && comparable) {
+          title =
+            data.mode === "demo"
+              ? T("Example only. ", "مثال للتوضيح فقط. ")
+              : T("Same process identities. ", "نفس العمليات في القياسين. ");
+          note = T(
+            "The badge shows mean B minus mean A. Repeat in the same scene to check the change. Lower resident RAM alone cannot confirm smoother play.",
+            "الشارة تعرض متوسط B ناقص متوسط A. أعد التجربة بالمشهد نفسه للتأكد من الفرق. انخفاض الرام وحده لا يكفي لإثبات تحسن سلاسة اللعب.",
+          );
+        } else if (
+          seq.length >= 3 &&
+          seq.slice(-3).every((t) => num(t.availableMiB) && t.totalMiB > 0 && t.availableMiB / t.totalMiB < 0.1)
+        ) {
+          title = T("Under 10% available in the last three readings. ", "أقل من 10٪ متاح في آخر ثلاث قراءات. ");
+          note = T(
+            "Try one lower graphics setting in one session and compare the same scene. Keep window size unchanged if another app depends on it.",
+            "جرّب خفض جودة الرسوم في جلسة واحدة وقارن المشهد نفسه. أبقِ أبعاد النافذة كما هي إذا كانت برامج أخرى تعتمد عليها.",
+          );
+        }
+        $("insight").replaceChildren(el("b", title), document.createTextNode(note));
+        text("rows", T("Process breakdown", "تفاصيل العمليات"));
+        $("region").setAttribute("aria-label", $("rows").textContent);
+        text("reset", T("Reset", "إعادة ضبط"));
+        table();
+        text("read", T("How to read this report", "كيف تقرأ التقرير"));
+        const lines = [
+          T(
+            "Private RAM counts resident pages exclusive to each process. The chart shows sample numbers in capture order, with gaps for incomplete readings. Only tracked processes are included.",
+            "الرام الخاصة هي الصفحات الموجودة في الذاكرة والمخصّصة لعملية واحدة فقط. يعرض الرسم أرقام العيّنات بترتيب التقاطها، وتظهر القراءات الناقصة كفجوات. يشمل الرسم العمليات المتتبعة فقط.",
+          ),
+          T(
+            "Working set includes shared pages. Avoid adding these values across processes. Private commit measures a different allocation that can be outside physical memory.",
+            "إجمالي رام العملية يشمل صفحات مشتركة، لذا تجنّب جمعه بين العمليات. الالتزام الخاص يقيس ذاكرة محجوزة قد يكون جزء منها خارج الرام.",
+          ),
+          T(
+            "Each bar is relative to the largest visible session total. The session and role filters affect the table and CSV only. A dash means unknown.",
+            "تُقاس الأشرطة نسبةً إلى أعلى مجموع بين الجلسات. تؤثر فلاتر الجلسة والفئة على الجدول وملف CSV فقط. الشرطة تعني أن القراءة غير متاحة.",
+          ),
+          T(
+            "The HTML contains local IDs, executable names and timestamps. CSV uses new aliases for visible rows each time. Review it before sharing.",
+            "يحتوي التقرير على أرقام العمليات والجلسات وأسماء الملفات التنفيذية والتوقيتات. يستخدم CSV معرّفات بديلة جديدة لكل تصدير للصفوف الظاهرة. راجعه قبل مشاركته.",
+          ),
+        ];
+        $("help").replaceChildren(...lines.map((t) => el("p", t)));
+        text(
+          "saved",
+          T("Offline snapshot · Run a new capture to refresh", "لقطة محفوظة محليًا · أعد القياس لتحديثها"),
+        );
+      }
+      $("a").onclick = () => {
+        second = false;
+        update();
+      };
+      $("b").onclick = () => {
+        second = true;
+        update();
+      };
+      $("lang").onclick = () => {
+        ar = !ar;
+        update();
+      };
+      $("session").onchange = (e) => {
+        sess = e.target.value;
+        update();
+      };
+      $("sort").onchange = (e) => {
+        sort = e.target.value;
+        table();
+      };
+      $("kind").onchange = (e) => {
+        kind = e.target.value;
+        table();
+      };
+      $("reset").onclick = () => {
+        kind = sess = "all";
+        sort = "memory";
+        update();
+      };
+      $("print").onclick = () => window.print();
+      $("export").onclick = download;
+      update();
+    </script>
+  </body>
+</html>
